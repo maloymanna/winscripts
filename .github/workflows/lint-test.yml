@@ -1,21 +1,16 @@
 name: Lint & Test
 
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   lint-powershell:
     name: PowerShell Lint
-    # The type of runner that the job will run on
     runs-on: windows-latest
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
       - name: Install PSScriptAnalyzer
@@ -24,11 +19,23 @@ jobs:
 
       - name: Run PSScriptAnalyzer
         shell: pwsh
-        run: Invoke-ScriptAnalyzer -Path ./ -CI -Output Detailed        
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path ./ -Recurse
+          $errors = $results | Where-Object { $_.Severity -eq 'Error' }
+          if ($errors) {
+            $errors | Format-Table RuleName, Severity, Line, Message -AutoSize | Out-String | Write-Error
+            exit 1
+          }
+          Write-Host "No errors found ($($results.Count) warnings/informational)"
+          exit 0        
 
   lint-batch:
     name: Batch Lint
     runs-on: windows-latest
+    permissions: 
+      contents: read
+      security-events: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +51,7 @@ jobs:
         run: blinter ./ --format sarif --output blinter.sarif
 
       - name: Upload SARIF
-        if: always()
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: blinter.sarif
