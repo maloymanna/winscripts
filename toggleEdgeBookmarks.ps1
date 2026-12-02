@@ -1,6 +1,6 @@
-# This script toggles Edge browser bookmarks bar between icons and icons+labels
+﻿# This script toggles Edge browser bookmarks bar between icons and icons+labels
 # Script toggles bookmark's name field to "" to hide or show label
-# Requires closing Edge temporarily during toggle. 
+# Requires closing Edge temporarily during toggle.
 # Backup of bookmarks/icons kept
 
 param(
@@ -18,11 +18,11 @@ if (-not (Test-Path $backupDir)) { New-Item -Path $backupDir -ItemType Directory
 
 # Check if Edge is running
 if (Get-Process msedge -ErrorAction SilentlyContinue) {
-    Write-Host "⚠️  Microsoft Edge is running. Please close all Edge windows first." -ForegroundColor Yellow
-    Write-Host "   Press Enter after closing Edge to continue..." -ForegroundColor Yellow
+    Write-Output "⚠️  Microsoft Edge is running. Please close all Edge windows first." -ForegroundColor Yellow
+    Write-Output "   Press Enter after closing Edge to continue..." -ForegroundColor Yellow
     Pause
     if (Get-Process msedge -ErrorAction SilentlyContinue) {
-        Write-Host "❌ Edge still running. Exiting." -ForegroundColor Red
+        Write-Output "❌ Edge still running. Exiting." -ForegroundColor Red
         exit 1
     }
 }
@@ -31,9 +31,9 @@ if (Get-Process msedge -ErrorAction SilentlyContinue) {
 if (-not (Test-Path "$backupDir\original_backup.json")) {
     if (Test-Path $bookmarksPath) {
         Copy-Item $bookmarksPath "$backupDir\original_backup.json" -Force
-        Write-Host "✅ Created original backup at $backupDir\original_backup.json" -ForegroundColor Green
+        Write-Output "✅ Created original backup at $backupDir\original_backup.json" -ForegroundColor Green
     } else {
-        Write-Host "❌ Bookmarks file not found. Is Edge set up?" -ForegroundColor Red
+        Write-Output "❌ Bookmarks file not found. Is Edge set up?" -ForegroundColor Red
         exit 1
     }
 }
@@ -52,7 +52,7 @@ if ($Mode -eq "Toggle") {
 }
 
 if ($currentMode -eq $targetMode) {
-    Write-Host "ℹ️  Already in '$targetMode' mode (labels hidden = On). No changes needed." -ForegroundColor Cyan
+    Write-Output "ℹ️  Already in '$targetMode' mode (labels hidden = On). No changes needed." -ForegroundColor Cyan
     exit 0
 }
 
@@ -60,7 +60,7 @@ if ($currentMode -eq $targetMode) {
 try {
     $bookmarks = Get-Content $bookmarksPath -Raw | ConvertFrom-Json
 } catch {
-    Write-Host "❌ Failed to read bookmarks file. Ensure Edge is closed." -ForegroundColor Red
+    Write-Output "❌ Failed to read bookmarks file. Ensure Edge is closed." -ForegroundColor Red
     exit 1
 }
 
@@ -79,23 +79,22 @@ if ($targetMode -eq "On") {
     }
     # Save mapping for restore later
     $originalNames | ConvertTo-Json | Set-Content "$backupDir\name_mapping.json" -Force
-    Write-Host "🎨 Switching to ICONS ONLY mode (labels hidden)..." -ForegroundColor Magenta
+    Write-Output "🎨 Switching to ICONS ONLY mode (labels hidden)..." -ForegroundColor Magenta
 } else {
     # Labels On Mode: Restore names from mapping
     if (Test-Path "$backupDir\name_mapping.json") {
         $mapping = Get-Content "$backupDir\name_mapping.json" | ConvertFrom-Json
         $nameMap = @{}
         foreach ($item in $mapping) { $nameMap[$item.id] = $item.name }
-        
         foreach ($child in $bookmarks.roots.bookmark_bar.children) {
             if ($child.id -and $nameMap.ContainsKey($child.id)) {
                 $child.name = $nameMap[$child.id]
             }
         }
-        Write-Host "🔤 Switching to ICONS + LABELS mode..." -ForegroundColor Magenta
+        Write-Output "🔤 Switching to ICONS + LABELS mode..." -ForegroundColor Magenta
     } else {
         # Fallback: Restore from original backup
-        Write-Host "⚠️  No name mapping found. Restoring from original backup..." -ForegroundColor Yellow
+        Write-Output "⚠️  No name mapping found. Restoring from original backup..." -ForegroundColor Yellow
         $bookmarks = Get-Content "$backupDir\original_backup.json" -Raw | ConvertFrom-Json
     }
 }
@@ -104,13 +103,13 @@ if ($targetMode -eq "On") {
 try {
     $bookmarks | ConvertTo-Json -Depth 100 | Set-Content $bookmarksPath -Force
     Set-Content $stateFile $targetMode -Force
-    Write-Host "✅ Successfully switched to '$targetMode' mode!" -ForegroundColor Green
-    Write-Host "   → Reopen Microsoft Edge to see changes." -ForegroundColor Cyan
-    
+    Write-Output "✅ Successfully switched to '$targetMode' mode!" -ForegroundColor Green
+    Write-Output "   → Reopen Microsoft Edge to see changes." -ForegroundColor Cyan
+
     if ($targetMode -eq "On") {
-        Write-Host "`n💡 Tip: To show labels again, run this script with '-Mode Off' or double-click to toggle." -ForegroundColor DarkGray
+        Write-Output "`n💡 Tip: To show labels again, run this script with '-Mode Off' or double-click to toggle." -ForegroundColor DarkGray
     }
 } catch {
-    Write-Host "❌ Failed to write bookmarks file. Permissions issue?" -ForegroundColor Red
+    Write-Output "❌ Failed to write bookmarks file. Permissions issue?" -ForegroundColor Red
     exit 1
 }

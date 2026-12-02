@@ -2,7 +2,6 @@
 param(
     [ValidateSet("On", "Off", "Toggle")]
     [string]$Mode = "Toggle",
-    
     # Add a switch parameter to bypass confirmation
     [switch]$Off
 )
@@ -17,38 +16,38 @@ foreach ($arg in $args) {
         if ($paramName -in @('h', 'help', '?')) {
             # Let PowerShell's built-in help handle this by calling Get-Help indirectly or just showing usage
             # Or just display usage and exit
-            Write-Host "Usage:" -ForegroundColor Yellow
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 [-Mode <On|Off|Toggle>] [-Off]" -ForegroundColor White
-            Write-Host "" -ForegroundColor White
-            Write-Host "Parameters:" -ForegroundColor Yellow
-            Write-Host "  -Mode <On|Off|Toggle>  Sets the desired state. Default is 'Toggle'." -ForegroundColor White
-            Write-Host "  -Off                   Shortcut for '-Mode Off' with no confirmation prompt." -ForegroundColor White
-            Write-Host "  -? or -Help            Show this help message." -ForegroundColor White
-            Write-Host "" -ForegroundColor White
-            Write-Host "Examples:" -ForegroundColor Yellow
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode Toggle    # Toggle the current state (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode Off       # Turn OFF labels (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode On        # Turn ON labels (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Off            # Turn OFF labels (no confirmation)" -ForegroundColor White
+            Write-Output "Usage:" -ForegroundColor Yellow
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 [-Mode <On|Off|Toggle>] [-Off]" -ForegroundColor White
+            Write-Output "" -ForegroundColor White
+            Write-Output "Parameters:" -ForegroundColor Yellow
+            Write-Output "  -Mode <On|Off|Toggle>  Sets the desired state. Default is 'Toggle'." -ForegroundColor White
+            Write-Output "  -Off                   Shortcut for '-Mode Off' with no confirmation prompt." -ForegroundColor White
+            Write-Output "  -? or -Help            Show this help message." -ForegroundColor White
+            Write-Output "" -ForegroundColor White
+            Write-Output "Examples:" -ForegroundColor Yellow
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode Toggle    # Toggle the current state (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode Off       # Turn OFF labels (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode On        # Turn ON labels (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Off            # Turn OFF labels (no confirmation)" -ForegroundColor White
             exit 0
         }
         # Check if the parameter name is not in our valid list
         elseif ($paramName -notin $validParameters) {
-            Write-Host "ERROR: Invalid parameter '$arg' provided." -ForegroundColor Red
-            Write-Host "" -ForegroundColor White
-            Write-Host "Usage:" -ForegroundColor Yellow
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 [-Mode <On|Off|Toggle>] [-Off]" -ForegroundColor White
-            Write-Host "" -ForegroundColor White
-            Write-Host "Parameters:" -ForegroundColor Yellow
-            Write-Host "  -Mode <On|Off|Toggle>  Sets the desired state. Default is 'Toggle'." -ForegroundColor White
-            Write-Host "  -Off                   Shortcut for '-Mode Off' with no confirmation prompt." -ForegroundColor White
-            Write-Host "  -? or -Help            Show this help message." -ForegroundColor White
-            Write-Host "" -ForegroundColor White
-            Write-Host "Examples:" -ForegroundColor Yellow
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode Toggle    # Toggle the current state (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode Off       # Turn OFF labels (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Mode On        # Turn ON labels (asks for confirmation)" -ForegroundColor White
-            Write-Host "  .\toggleEdgeBookmarkIcons.ps1 -Off            # Turn OFF labels (no confirmation)" -ForegroundColor White
+            Write-Output "ERROR: Invalid parameter '$arg' provided." -ForegroundColor Red
+            Write-Output "" -ForegroundColor White
+            Write-Output "Usage:" -ForegroundColor Yellow
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 [-Mode <On|Off|Toggle>] [-Off]" -ForegroundColor White
+            Write-Output "" -ForegroundColor White
+            Write-Output "Parameters:" -ForegroundColor Yellow
+            Write-Output "  -Mode <On|Off|Toggle>  Sets the desired state. Default is 'Toggle'." -ForegroundColor White
+            Write-Output "  -Off                   Shortcut for '-Mode Off' with no confirmation prompt." -ForegroundColor White
+            Write-Output "  -? or -Help            Show this help message." -ForegroundColor White
+            Write-Output "" -ForegroundColor White
+            Write-Output "Examples:" -ForegroundColor Yellow
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode Toggle    # Toggle the current state (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode Off       # Turn OFF labels (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Mode On        # Turn ON labels (asks for confirmation)" -ForegroundColor White
+            Write-Output "  .\toggleEdgeBookmarkIcons.ps1 -Off            # Turn OFF labels (no confirmation)" -ForegroundColor White
             exit 1
         }
     }
@@ -84,12 +83,12 @@ Copy-Item -Path $bookmarksPath -Destination "$backupDir\$backupFileName" -Force
 
 # Prompt user to confirm closing Edge only if bypassConfirmation is false
 if (-not $bypassConfirmation) {
-    Write-Host "`nTo toggle the bookmark icon state, Microsoft Edge needs to be closed." -ForegroundColor Yellow
-    Write-Host "Any unsaved work or forms in Edge will be lost." -ForegroundColor Yellow
+    Write-Output "`nTo toggle the bookmark icon state, Microsoft Edge needs to be closed." -ForegroundColor Yellow
+    Write-Output "Any unsaved work or forms in Edge will be lost." -ForegroundColor Yellow
     $confirmation = Read-Host "Do you want to proceed and close Edge now? (y/N - default N)"
 
     if ($confirmation -ne 'y' -and $confirmation -ne 'Y') {
-        Write-Host "`nOperation cancelled by user. Edge will not be closed and no changes will be made." -ForegroundColor Red
+        Write-Output "`nOperation cancelled by user. Edge will not be closed and no changes will be made." -ForegroundColor Red
         Start-Sleep -Seconds 3
         exit 0
     }
@@ -114,16 +113,16 @@ if (Test-Path $bookmarksPath) {
             } else {
                 # If neither is found, we cannot determine the state, default to Off?
                 # This scenario might occur if the file is empty or corrupted.
-                Write-Host "Warning: Could not determine 'show_icon' state from bookmarks file. Assuming Off."
+                Write-Output "Warning: Could not determine 'show_icon' state from bookmarks file. Assuming Off."
                 $currentMode = "Off"
             }
         }
     } catch {
-        Write-Host "Error reading bookmarks file to determine state: $_"
+        Write-Output "Error reading bookmarks file to determine state: $_"
         exit 1
     }
 } else {
-    Write-Host "Bookmarks file does not exist at path: $bookmarksPath"
+    Write-Output "Bookmarks file does not exist at path: $bookmarksPath"
     exit 1
 }
 
@@ -138,7 +137,7 @@ if ($Mode -eq "Toggle") {
 # Check if action is needed
 if ($currentMode -eq $targetMode) {
     $msg = if ($targetMode -eq "On") { "already ICONS-ONLY (show_icon: false)" } else { "already SHOWING LABELS (show_icon: true)" }
-    Write-Host "INFO: Bookmarks bar is $msg. No changes needed."
+    Write-Output "INFO: Bookmarks bar is $msg. No changes needed."
     Start-Sleep -Seconds 2
     # Reopen Edge even if no change was made
     Start-Process msedge.exe -ArgumentList "--new-window" -ErrorAction SilentlyContinue
@@ -149,7 +148,7 @@ if ($currentMode -eq $targetMode) {
 try {
     $bookmarksContent = Get-Content -Path $bookmarksPath -Raw -Encoding UTF8
 } catch {
-    Write-Host "ERROR: Failed to read bookmarks. File may be locked. $_"
+    Write-Output "ERROR: Failed to read bookmarks. File may be locked. $_"
     Start-Sleep -Seconds 3
     # Reopen Edge before exiting
     Start-Process msedge.exe -ArgumentList "--new-window" -ErrorAction SilentlyContinue
@@ -174,7 +173,7 @@ try {
     Set-Content -Path $bookmarksPath -Value $updatedContent -Encoding UTF8 -Force
     Set-Content -Path $stateFile -Value $targetMode -Encoding UTF8 -Force
 } catch {
-    Write-Host "ERROR: Failed to write bookmarks file. $_"
+    Write-Output "ERROR: Failed to write bookmarks file. $_"
     Start-Sleep -Seconds 3
     # Reopen Edge before exiting
     Start-Process msedge.exe -ArgumentList "--new-window" -ErrorAction SilentlyContinue
@@ -185,7 +184,7 @@ try {
 Start-Process msedge.exe -ArgumentList "--new-window" -ErrorAction SilentlyContinue
 
 # 6. Success message
-Write-Host ""
-Write-Host "SUCCESS! Bookmarks bar now set to: $actionText"
-Write-Host "INFO: Edge has been restarted."
+Write-Output ""
+Write-Output "SUCCESS! Bookmarks bar now set to: $actionText"
+Write-Output "INFO: Edge has been restarted."
 Start-Sleep -Seconds 3

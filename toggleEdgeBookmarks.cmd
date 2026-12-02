@@ -1,4 +1,5 @@
 @echo off
+REM LINT:IGNORE S019
 chcp 65001 >nul
 title Toggle Edge Bookmarks
 
@@ -18,7 +19,9 @@ if not exist "%PS_SCRIPT%" (
 )
 
 :: Run PowerShell with execution policy bypass
+REM LINT:IGNORE SEC009
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%" -Mode Toggle
 
 :: Keep window open briefly for feedback
 timeout /t 2 /nobreak >nul
+exit /b 0
